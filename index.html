@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>パノラマ 比較シート</title>
+<style>
+  :root {
+    --bg: #F5F4F1;
+    --card: #FFFFFF;
+    --border: #E0DDD8;
+    --border-strong: #C8C4BE;
+    --text: #1A1917;
+    --text-muted: #6B6860;
+    --text-hint: #A09D98;
+    --accent: #1B4F8A;
+    --accent-light: #E8EFF7;
+    --success: #1A6B3C;
+    --success-light: #E8F5ED;
+    --radius: 10px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.08), 0 4px 20px rgba(0,0,0,0.05);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 20px 60px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .header h1 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+  .header p {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 5px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    max-width: 760px;
+    margin: 0 auto 20px;
+  }
+
+  .card-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* スロット */
+  .slot-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .slot-label-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 4px 10px;
+    border-radius: 5px;
+    white-space: nowrap;
+    min-width: 36px;
+    text-align: center;
+  }
+  .tag-top { background: #1A1917; color: #fff; }
+  .tag-btm { background: #5C5955; color: #fff; }
+
+  .drop-zone {
+    flex: 1;
+    height: 80px;
+    border: 2px dashed var(--border-strong);
+    border-radius: 8px;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .drop-zone:hover, .drop-zone.over {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .drop-zone.has-image {
+    border-style: solid;
+    border-color: var(--border);
+    height: 90px;
+  }
+  .drop-zone img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+    display: none;
+  }
+  .drop-zone.has-image img { display: block; }
+  .drop-zone .placeholder {
+    font-size: 12px;
+    color: var(--text-hint);
+    text-align: center;
+    line-height: 1.6;
+  }
+  .drop-zone.has-image .placeholder { display: none; }
+
+  .remove-btn {
+    position: absolute;
+    top: 4px; right: 4px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .drop-zone.has-image:hover .remove-btn { display: flex; }
+
+  /* ファイル名・日付表示 */
+  .date-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 130px;
+  }
+  .filename-disp {
+    font-size: 10px;
+    color: var(--text-hint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 128px;
+  }
+  .date-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .date-input-wrap input {
+    width: 100px;
+    padding: 6px 8px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .date-input-wrap input:focus { border-color: var(--accent); }
+  .date-hint {
+    font-size: 10px;
+    color: var(--text-hint);
+  }
+
+  /* ボタン */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #163F70; }
+  .btn-secondary { background: var(--card); color: var(--accent); border: 1.5px solid var(--accent); }
+  .btn-secondary:hover { background: var(--accent-light); }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  #status {
+    margin-top: 10px;
+    font-size: 12px;
+    min-height: 18px;
+  }
+  #status.ok { color: var(--success); }
+  #status.err { color: #C0392B; }
+
+  /* プレビュー */
+  #preview-wrap {
+    display: none;
+    margin-top: 16px;
+  }
+  #preview-wrap p {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  #preview-wrap img {
+    max-width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  canvas { display: none; }
+
+  .footer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-hint);
+    margin-top: 28px;
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header no-print">
+  <h1>パノラマ 比較シート</h1>
+  <p>上下2枚を配置 → ファイル名から日付を自動読み取り → ダウンロード / 印刷</p>
+</div>
+
+<div class="card no-print">
+  <div class="card-title">写真を追加</div>
+
+  <!-- 上 -->
+  <div class="slot-row">
+    <span class="slot-label-tag tag-top">上</span>
+    <div id="slot-top" class="drop-zone" onclick="clickSlot('top')">
+      <img id="img-top" alt="パノラマ（上）">
+      <div class="placeholder">クリックまたはドロップ<br><span style="font-size:10px;">古い方（before）</span></div>
+      <button class="remove-btn" onclick="remove(event,'top')">✕</button>
+    </div>
+    <div class="date-field">
+      <div class="filename-disp" id="fn-top">—</div>
+      <div class="date-input-wrap">
+        <input type="text" id="date-top" placeholder="例: 2025.11" maxlength="12">
+        <span class="date-hint">年.月</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 下 -->
+  <div class="slot-row">
+    <span class="slot-label-tag tag-btm">下</span>
+    <div id="slot-btm" class="drop-zone" onclick="clickSlot('btm')">
+      <img id="img-btm" alt="パノラマ（下）">
+      <div class="placeholder">クリックまたはドロップ<br><span style="font-size:10px;">新しい方（after）</span></div>
+      <button class="remove-btn" onclick="remove(event,'btm')">✕</button>
+    </div>
+    <div class="date-field">
+      <div class="filename-disp" id="fn-btm">—</div>
+      <div class="date-input-wrap">
+        <input type="text" id="date-btm" placeholder="例: 2026.7" maxlength="12">
+        <span class="date-hint">年.月</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:14px;">
+    <label style="font-size:12px;color:var(--text-muted);font-weight:500;display:block;margin-bottom:5px;">コメント（任意・2行まで）</label>
+    <textarea id="comment-input" rows="2" placeholder="例: 初診時　矯正治療開始前" style="width:100%;max-width:560px;padding:8px 10px;font-size:13px;border:1px solid var(--border-strong);border-radius:7px;font-family:inherit;resize:vertical;outline:none;"></textarea>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" id="dl-btn" onclick="generate('dl')" disabled>⬇ ダウンロード</button>
+    <button class="btn btn-secondary" id="pr-btn" onclick="generate('print')" disabled>🖨 印刷</button>
+  </div>
+  <div id="status"></div>
+  <div id="preview-wrap">
+    <p>プレビュー</p>
+    <img id="preview-img" alt="プレビュー">
+  </div>
+</div>
+
+<canvas id="cv"></canvas>
+
+<div class="footer no-print">医療法人　穂徹会　　デンティストワタナベ</div>
+
+<script>
+// ドロップゾーン以外へのドロップをwindowレベルで確実にキャンセル
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => {
+  if (!e.target.closest('.drop-zone')) e.preventDefault();
+});
+
+const imgs = { top: null, btm: null };
+
+// スロットのD&DをaddEventListenerで確実に登録
+['top','btm'].forEach(side => {
+  const el = document.getElementById('slot-' + side);
+  el.addEventListener('dragover', e => {
+    e.preventDefault(); e.stopPropagation();
+    el.classList.add('over');
+  }, false);
+  el.addEventListener('dragleave', () => el.classList.remove('over'), false);
+  el.addEventListener('drop', e => {
+    e.preventDefault(); e.stopPropagation();
+    el.classList.remove('over');
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith('image/')) loadImage(side, f);
+  }, false);
+});
+
+function setStatus(msg, type) {
+  const el = document.getElementById('status');
+  el.textContent = msg;
+  el.className = type || '';
+}
+
+function updateBtns() {
+  const ok = imgs.top && imgs.btm;
+  document.getElementById('dl-btn').disabled = !ok;
+  document.getElementById('pr-btn').disabled = !ok;
+}
+
+// ファイル名から年.月を抽出
+// 例: PBN3989_251112161919 → 2025.11
+function parseDate(filename) {
+  // アンダースコア後の数字列を探す
+  const m = filename.match(/_(\d{2})(\d{2})\d+/);
+  if (m) {
+    const yy = parseInt(m[1]);
+    const mm = parseInt(m[2]);
+    const yyyy = yy + 2000;
+    return yyyy + '.' + mm;
+  }
+  // 別パターン: YYYYMMDD
+  const m2 = filename.match(/(\d{4})(\d{2})\d{2}/);
+  if (m2) {
+    return m2[1] + '.' + parseInt(m2[2]);
+  }
+  return '';
+}
+
+function loadImage(side, file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const image = new Image();
+    image.onload = () => {
+      imgs[side] = image;
+      document.getElementById('img-' + side).src = ev.target.result;
+      document.getElementById('slot-' + side).classList.add('has-image');
+
+      // ファイル名表示
+      const fn = file.name.replace(/\.[^.]+$/, ''); // 拡張子除去
+      document.getElementById('fn-' + side).textContent = file.name;
+      document.getElementById('fn-' + side).title = file.name;
+
+      // 日付自動抽出
+      const auto = parseDate(fn);
+      if (auto) {
+        document.getElementById('date-' + side).value = auto;
+      }
+
+      updateBtns();
+    };
+    image.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function clickSlot(side) {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.onchange = () => { if (inp.files[0]) loadImage(side, inp.files[0]); };
+  inp.click();
+}
+
+function ev(e, side, over) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById('slot-' + side).classList.toggle('over', over);
+}
+
+function drop(e, side) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.getElementById('slot-' + side).classList.remove('over');
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) loadImage(side, f);
+}
+
+function remove(e, side) {
+  e.stopPropagation();
+  imgs[side] = null;
+  document.getElementById('img-' + side).src = '';
+  document.getElementById('slot-' + side).classList.remove('has-image');
+  document.getElementById('fn-' + side).textContent = '—';
+  document.getElementById('date-' + side).value = '';
+  updateBtns();
+}
+
+function buildCanvas() {
+  const imgTop = imgs.top;
+  const imgBtm = imgs.btm;
+  const dateTop = document.getElementById('date-top').value.trim();
+  const dateBtm = document.getElementById('date-btm').value.trim();
+  const comment = document.getElementById('comment-input').value.trim();
+
+  // A4縦向き 300dpi: 2480 x 3508
+  const CW = 2480, CH = 3508;
+  const MARGIN = 60;
+  const COMMENT_H = comment ? 200 : 80; // コメント欄の高さ
+  const GAP = 40;
+  const IMG_W = CW - MARGIN * 2;
+  const IMG_H = Math.floor((CH - MARGIN * 2 - GAP - COMMENT_H) / 2);
+
+  const cv = document.getElementById('cv');
+  cv.width = CW; cv.height = CH;
+  const ctx = cv.getContext('2d');
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, CW, CH);
+
+  const topY = MARGIN;
+  const btmY = MARGIN + IMG_H + GAP;
+
+  // 上画像
+  const topRect = drawFit(ctx, imgTop, MARGIN, topY, IMG_W, IMG_H);
+  // 下画像
+  const btmRect = drawFit(ctx, imgBtm, MARGIN, btmY, IMG_W, IMG_H);
+
+  // 日付を各画像の内側右下に白文字で描画
+  ctx.font = 'bold 80px Helvetica, Arial, sans-serif';
+  ctx.textAlign = 'right';
+  const PAD = 40;
+
+  if (dateTop && topRect) {
+    const tx = topRect.x + topRect.w - PAD;
+    const ty = topRect.y + topRect.h - PAD;
+    // 黒い影で視認性UP
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillText(dateTop, tx + 3, ty + 3);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(dateTop, tx, ty);
+  }
+  if (dateBtm && btmRect) {
+    const bx = btmRect.x + btmRect.w - PAD;
+    const by = btmRect.y + btmRect.h - PAD;
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillText(dateBtm, bx + 3, by + 3);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(dateBtm, bx, by);
+  }
+
+  ctx.textAlign = 'left';
+
+  // コメントを下部余白に描画
+  if (comment) {
+    ctx.font = '60px -apple-system, Helvetica, Arial, sans-serif';
+    ctx.fillStyle = '#1A1917';
+    const lines = comment.split('\n').slice(0, 2);
+    const lineH = 80;
+    const commentY = CH - MARGIN - lineH * (lines.length - 1) - 20;
+    lines.forEach((line, i) => {
+      ctx.fillText(line, MARGIN, commentY + i * lineH);
+    });
+  }
+
+  return cv;
+}
+
+function drawFit(ctx, img, x, y, maxW, maxH) {
+  if (!img) return null;
+  const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
+  const dw = Math.floor(img.naturalWidth * scale);
+  const dh = Math.floor(img.naturalHeight * scale);
+  const ox = x + Math.floor((maxW - dw) / 2);
+  const oy = y + Math.floor((maxH - dh) / 2);
+  ctx.drawImage(img, ox, oy, dw, dh);
+  return { x: ox, y: oy, w: dw, h: dh };
+}
+
+function generate(mode) {
+  if (!imgs.top || !imgs.btm) {
+    setStatus('上下2枚の写真を追加してください。', 'err');
+    return;
+  }
+  setStatus('生成中...', '');
+  setTimeout(() => {
+    try {
+      const cv = buildCanvas();
+      const dateTop = document.getElementById('date-top').value.trim().replace(/\./g, '');
+      const dateBtm = document.getElementById('date-btm').value.trim().replace(/\./g, '');
+      const dataURL = cv.toDataURL('image/jpeg', 0.95);
+
+      document.getElementById('preview-img').src = dataURL;
+      document.getElementById('preview-wrap').style.display = 'block';
+
+      if (mode === 'dl') {
+        const a = document.createElement('a');
+        a.href = dataURL;
+        a.download = 'panorama_' + (dateTop || 'top') + '_' + (dateBtm || 'btm') + '.jpg';
+        a.click();
+        setStatus('✓ ダウンロードしました', 'ok');
+      } else {
+        const win = window.open('', '_blank');
+        win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>パノラマ比較</title><style>*{margin:0;padding:0;}body{background:#fff;}img{width:100%;height:auto;display:block;}</style></head><body><img src="${dataURL}"><script>window.onload=function(){window.print();};<\/script></body></html>`);
+        win.document.close();
+        setStatus('✓ 印刷ダイアログを開きました', 'ok');
+      }
+    } catch(err) {
+      setStatus('エラー: ' + err.message, 'err');
+    }
+  }, 50);
+}
+</script>
+</body>
+</html>
